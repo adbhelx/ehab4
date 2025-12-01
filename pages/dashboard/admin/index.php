@@ -1394,11 +1394,34 @@
             <!-- LOGS TAB -->
             <div id="logs-tab" class="tab-content">
                 <div class="section">
-                    <h2 class="section-title">
-                        <i class="fas fa-file-alt"></i>
-                        السجلات
-                    </h2>
-                    <p style="color: #999; margin-top: 20px; text-align: center;">قريباً سيتم إضافة المزيد من الميزات</p>
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-file-alt"></i>
+                            سجلات النظام
+                        </h2>
+                        <button class="btn btn-primary" onclick="loadLogs()">
+                            <i class="fas fa-sync"></i> تحديث
+                        </button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="logsTable">
+                            <thead>
+                                <tr>
+                                    <th>النوع</th>
+                                    <th>العنوان</th>
+                                    <th>الوصف</th>
+                                    <th>التاريخ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="4" style="text-align: center; padding: 20px;">
+                                        <i class="fas fa-spinner fa-spin"></i> جاري التحميل...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
