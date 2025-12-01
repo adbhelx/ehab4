@@ -1497,7 +1497,464 @@
             document.body.classList.add('dark-mode');
         }
 
- 
+        // ==================== Admin API Functions ====================
+        const API_BASE = '../../../php/api/admin.php';
+        
+        // تحميل المستخدمين
+        async function loadUsers(page = 1) {
+            const search = document.getElementById('userSearch')?.value || '';
+            const userType = document.getElementById('userTypeFilter')?.value || '';
+            
+            try {
+                const response = await fetch(`${API_BASE}?action=get_users&page=${page}&search=${search}&user_type=${userType}`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const tbody = document.querySelector('#usersTable tbody');
+                    tbody.innerHTML = '';
+                    
+                    data.data.users.forEach(user => {
+                        const statusBadge = user.status === 'active' ? 'success' : user.status === 'suspended' ? 'danger' : 'warning';
+                        const typeText = user.user_type === 'job_seeker' ? 'باحث عن عمل' : user.user_type === 'employer' ? 'صاحب عمل' : 'مدير';
+                        
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${user.id}</td>
+                                <td><strong>${user.full_name || 'غير محدد'}</strong></td>
+                                <td>${user.email}</td>
+                                <td>${typeText}</td>
+                                <td><span class="badge badge-${statusBadge}">${user.status}</span></td>
+                                <td>${new Date(user.created_at).toLocaleDateString('ar')}</td>
+                                <td>
+                                    <button class="btn btn-icon" onclick="editUser(${user.id})" title="تعديل">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-icon" onclick="toggleUserStatus(${user.id}, '${user.status === 'active' ? 'suspended' : 'active'}')" title="${user.status === 'active' ? 'تعطيل' : 'تفعيل'}">
+                                        <i class="fas fa-${user.status === 'active' ? 'ban' : 'check'}"></i>
+                                    </button>
+                                    <button class="btn btn-icon" onclick="deleteUser(${user.id})" title="حذف" style="color: #ef4444;">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    
+                    // Pagination
+                    const pagination = document.getElementById('usersPagination');
+                    pagination.innerHTML = '';
+                    for (let i = 1; i <= data.data.pages; i++) {
+                        pagination.innerHTML += `<button class="btn ${i === page ? 'btn-primary' : ''}" onclick="loadUsers(${i})">${i}</button>`;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading users:', error);
+                alert('حدث خطأ في تحميل المستخدمين');
+            }
+        }
+        
+        // تحميل الشركات
+        async function loadCompanies(page = 1) {
+            const search = document.getElementById('companySearch')?.value || '';
+            const verification = document.getElementById('verificationFilter')?.value || '';
+            
+            try {
+                const response = await fetch(`${API_BASE}?action=get_companies&page=${page}&search=${search}&verification=${verification}`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const tbody = document.querySelector('#companiesTable tbody');
+                    tbody.innerHTML = '';
+                    
+                    data.data.companies.forEach(company => {
+                        const verifyBadge = company.verification_status === 'verified' ? 'success' : 
+                                          company.verification_status === 'rejected' ? 'danger' : 'warning';
+                        
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${company.id}</td>
+                                <td><strong>${company.company_name}</strong></td>
+                                <td>${company.email}</td>
+                                <td>${company.headquarters_city || 'غير محدد'}</td>
+                                <td><span class="badge badge-${verifyBadge}">${company.verification_status}</span></td>
+                                <td>${company.subscription_status}</td>
+                                <td>${new Date(company.created_at).toLocaleDateString('ar')}</td>
+                                <td>
+                                    ${company.verification_status === 'pending' ? `
+                                        <button class="btn btn-icon" onclick="verifyCompany(${company.id}, 'verified')" title="قبول" style="color: #10b981;">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button class="btn btn-icon" onclick="verifyCompany(${company.id}, 'rejected')" title="رفض" style="color: #ef4444;">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    ` : ''}
+                                    <button class="btn btn-icon" onclick="editCompany(${company.id})" title="تعديل">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-icon" onclick="deleteCompany(${company.id})" title="حذف" style="color: #ef4444;">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    
+                    // Pagination
+                    const pagination = document.getElementById('companiesPagination');
+                    pagination.innerHTML = '';
+                    for (let i = 1; i <= data.data.pages; i++) {
+                        pagination.innerHTML += `<button class="btn ${i === page ? 'btn-primary' : ''}" onclick="loadCompanies(${i})">${i}</button>`;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading companies:', error);
+                alert('حدث خطأ في تحميل الشركات');
+            }
+        }
+        
+        // تحميل الوظائف
+        async function loadJobs(page = 1) {
+            const search = document.getElementById('jobSearch')?.value || '';
+            const status = document.getElementById('jobStatusFilter')?.value || '';
+            
+            try {
+                const response = await fetch(`${API_BASE}?action=get_jobs&page=${page}&search=${search}&status=${status}`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const tbody = document.querySelector('#jobsTable tbody');
+                    tbody.innerHTML = '';
+                    
+                    data.data.jobs.forEach(job => {
+                        const statusBadge = job.status === 'active' ? 'success' : 
+                                          job.status === 'rejected' ? 'danger' : 'warning';
+                        const jobTypeText = {
+                            'full_time': 'دوام كامل',
+                            'part_time': 'دوام جزئي',
+                            'freelance': 'مستقل',
+                            'contract': 'عقد',
+                            'internship': 'تدريب'
+                        };
+                        
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${job.id}</td>
+                                <td><strong>${job.job_title_ar}</strong></td>
+                                <td>${job.company_name}</td>
+                                <td>${job.location_city}</td>
+                                <td>${jobTypeText[job.job_type] || job.job_type}</td>
+                                <td><span class="badge badge-${statusBadge}">${job.status}</span></td>
+                                <td>${job.applications_count}</td>
+                                <td>${new Date(job.posted_date).toLocaleDateString('ar')}</td>
+                                <td>
+                                    ${job.status === 'pending' ? `
+                                        <button class="btn btn-icon" onclick="approveJob(${job.id}, 'active')" title="قبول" style="color: #10b981;">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button class="btn btn-icon" onclick="approveJob(${job.id}, 'rejected')" title="رفض" style="color: #ef4444;">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    ` : ''}
+                                    <button class="btn btn-icon" onclick="toggleJobFeatured(${job.id}, ${job.featured ? 0 : 1})" title="${job.featured ? 'إلغاء التمييز' : 'تمييز'}">
+                                        <i class="fas fa-star" style="color: ${job.featured ? '#f59e0b' : '#cbd5e1'};"></i>
+                                    </button>
+                                    <button class="btn btn-icon" onclick="deleteJob(${job.id})" title="حذف" style="color: #ef4444;">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    
+                    // Pagination
+                    const pagination = document.getElementById('jobsPagination');
+                    pagination.innerHTML = '';
+                    for (let i = 1; i <= data.data.pages; i++) {
+                        pagination.innerHTML += `<button class="btn ${i === page ? 'btn-primary' : ''}" onclick="loadJobs(${i})">${i}</button>`;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading jobs:', error);
+                alert('حدث خطأ في تحميل الوظائف');
+            }
+        }
+        
+        // تحميل السجلات
+        async function loadLogs() {
+            try {
+                const response = await fetch(`${API_BASE}?action=get_logs`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const tbody = document.querySelector('#logsTable tbody');
+                    tbody.innerHTML = '';
+                    
+                    const actionTypes = {
+                        'user_registered': '👤 تسجيل مستخدم',
+                        'job_posted': '💼 نشر وظيفة',
+                        'application_submitted': '📝 طلب توظيف'
+                    };
+                    
+                    data.data.logs.forEach(log => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${actionTypes[log.action_type] || log.action_type}</td>
+                                <td><strong>${log.title}</strong></td>
+                                <td>${log.description}</td>
+                                <td>${new Date(log.action_date).toLocaleString('ar')}</td>
+                            </tr>
+                        `;
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading logs:', error);
+                alert('حدث خطأ في تحميل السجلات');
+            }
+        }
+        
+        // تبديل حالة المستخدم
+        async function toggleUserStatus(userId, newStatus) {
+            if (!confirm(`هل تريد ${newStatus === 'active' ? 'تفعيل' : 'تعطيل'} هذا المستخدم؟`)) return;
+            
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: 'toggle_user_status', user_id: userId, status: newStatus})
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    alert(data.message);
+                    loadUsers();
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('حدث خطأ');
+            }
+        }
+        
+        // حذف مستخدم
+        async function deleteUser(userId) {
+            if (!confirm('هل أنت متأكد من حذف هذا المستخدم؟ سيتم حذف جميع بياناته!')) return;
+            
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: 'delete_user', user_id: userId})
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    alert(data.message);
+                    loadUsers();
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('حدث خطأ');
+            }
+        }
+        
+        // التحقق من الشركة
+        async function verifyCompany(companyId, status) {
+            const action = status === 'verified' ? 'قبول' : 'رفض';
+            if (!confirm(`هل تريد ${action} هذه الشركة؟`)) return;
+            
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: 'verify_company', company_id: companyId, verification_status: status})
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    alert(data.message);
+                    loadCompanies();
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('حدث خطأ');
+            }
+        }
+        
+        // حذف شركة
+        async function deleteCompany(companyId) {
+            if (!confirm('هل أنت متأكد من حذف هذه الشركة؟ سيتم حذف جميع بياناتها ووظائفها!')) return;
+            
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: 'delete_company', company_id: companyId})
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    alert(data.message);
+                    loadCompanies();
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('حدث خطأ');
+            }
+        }
+        
+        // الموافقة على وظيفة
+        async function approveJob(jobId, status) {
+            const action = status === 'active' ? 'قبول' : 'رفض';
+            if (!confirm(`هل تريد ${action} نشر هذه الوظيفة؟`)) return;
+            
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: 'approve_job', job_id: jobId, status: status})
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    alert(data.message);
+                    loadJobs();
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('حدث خطأ');
+            }
+        }
+        
+        // تمييز وظيفة
+        async function toggleJobFeatured(jobId, featured) {
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: 'update_job', job_id: jobId, featured: featured})
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    loadJobs();
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('حدث خطأ');
+            }
+        }
+        
+        // حذف وظيفة
+        async function deleteJob(jobId) {
+            if (!confirm('هل أنت متأكد من حذف هذه الوظيفة؟')) return;
+            
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({action: 'delete_job', job_id: jobId})
+                });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    alert(data.message);
+                    loadJobs();
+                } else {
+                    alert(data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('حدث خطأ');
+            }
+        }
+        
+        // تحميث الإحصائيات عند فتح الصفحة
+        async function updateStats() {
+            try {
+                const response = await fetch(`${API_BASE}?action=get_stats`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const stats = data.data;
+                    // تحديث الإحصائيات في صفحة Overview
+                    document.querySelector('.stats-grid').innerHTML = `
+                        <div class="stat-card">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-label">إجمالي المستخدمين</div>
+                            <div class="stat-value">${stats.total_users}</div>
+                            <div class="stat-change">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>+${stats.new_users_week} هذا الأسبوع</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🏢</div>
+                            <div class="stat-label">عدد الشركات</div>
+                            <div class="stat-value">${stats.total_companies}</div>
+                            <div class="stat-change">
+                                <i class="fas fa-clock"></i>
+                                <span>${stats.pending_companies} في انتظار التحقق</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">💼</div>
+                            <div class="stat-label">الوظائف المنشورة</div>
+                            <div class="stat-value">${stats.total_jobs}</div>
+                            <div class="stat-change">
+                                <i class="fas fa-check"></i>
+                                <span>${stats.active_jobs} نشطة الآن</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-label">إجمالي الطلبات</div>
+                            <div class="stat-value">${stats.total_applications}</div>
+                            <div class="stat-change">
+                                <i class="fas fa-clock"></i>
+                                <span>${stats.pending_jobs} وظيفة في الانتظار</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+        
+        // Event Listeners
+        document.getElementById('userSearch')?.addEventListener('input', () => loadUsers());
+        document.getElementById('userTypeFilter')?.addEventListener('change', () => loadUsers());
+        document.getElementById('companySearch')?.addEventListener('input', () => loadCompanies());
+        document.getElementById('verificationFilter')?.addEventListener('change', () => loadCompanies());
+        document.getElementById('jobSearch')?.addEventListener('input', () => loadJobs());
+        document.getElementById('jobStatusFilter')?.addEventListener('change', () => loadJobs());
+        
+        // تحميل البيانات عند فتح التبويب
+        const originalSwitchTab = window.switchTab;
+        window.switchTab = function(tab) {
+            originalSwitchTab(tab);
+            if (tab === 'users') loadUsers();
+            else if (tab === 'companies') loadCompanies();
+            else if (tab === 'jobs') loadJobs();
+            else if (tab === 'logs') loadLogs();
+            else if (tab === 'overview') updateStats();
+        };
+        
+        // تحميل الإحصائيات عند فتح الصفحة
+        window.addEventListener('load', () => {
+            updateStats();
+        });
     </script>
 </body>
 </html>
