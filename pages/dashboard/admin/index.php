@@ -1302,11 +1302,45 @@
             <!-- COMPANIES TAB -->
             <div id="companies-tab" class="tab-content">
                 <div class="section">
-                    <h2 class="section-title">
-                        <i class="fas fa-building"></i>
-                        إدارة الشركات
-                    </h2>
-                    <p style="color: #999; margin-top: 20px; text-align: center;">قريباً سيتم إضافة المزيد من الميزات</p>
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-building"></i>
+                            إدارة الشركات
+                        </h2>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="companySearch" placeholder="بحث..." style="padding: 10px; border-radius: 8px; border: 2px solid #e2e8f0;">
+                            <select id="verificationFilter" style="padding: 10px; border-radius: 8px; border: 2px solid #e2e8f0;">
+                                <option value="">كل الحالات</option>
+                                <option value="pending">في انتظار التحقق</option>
+                                <option value="verified">تم التحقق</option>
+                                <option value="rejected">مرفوض</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="companiesTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>اسم الشركة</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>المدينة</th>
+                                    <th>حالة التحقق</th>
+                                    <th>الاشتراك</th>
+                                    <th>تاريخ التسجيل</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="8" style="text-align: center; padding: 20px;">
+                                        <i class="fas fa-spinner fa-spin"></i> جاري التحميل...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="companiesPagination" style="display: flex; justify-content: center; gap: 10px; margin-top: 20px;"></div>
                 </div>
             </div>
 
