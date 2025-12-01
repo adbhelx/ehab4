@@ -1347,11 +1347,47 @@
             <!-- JOBS TAB -->
             <div id="jobs-tab" class="tab-content">
                 <div class="section">
-                    <h2 class="section-title">
-                        <i class="fas fa-briefcase"></i>
-                        إدارة الوظائف
-                    </h2>
-                    <p style="color: #999; margin-top: 20px; text-align: center;">قريباً سيتم إضافة المزيد من الميزات</p>
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-briefcase"></i>
+                            إدارة الوظائف
+                        </h2>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="jobSearch" placeholder="بحث..." style="padding: 10px; border-radius: 8px; border: 2px solid #e2e8f0;">
+                            <select id="jobStatusFilter" style="padding: 10px; border-radius: 8px; border: 2px solid #e2e8f0;">
+                                <option value="">كل الحالات</option>
+                                <option value="active">نشط</option>
+                                <option value="pending">في انتظار الموافقة</option>
+                                <option value="closed">مغلق</option>
+                                <option value="rejected">مرفوض</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="jobsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>عنوان الوظيفة</th>
+                                    <th>الشركة</th>
+                                    <th>المدينة</th>
+                                    <th>النوع</th>
+                                    <th>الحالة</th>
+                                    <th>الطلبات</th>
+                                    <th>تاريخ النشر</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="9" style="text-align: center; padding: 20px;">
+                                        <i class="fas fa-spinner fa-spin"></i> جاري التحميل...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="jobsPagination" style="display: flex; justify-content: center; gap: 10px; margin-top: 20px;"></div>
                 </div>
             </div>
 
