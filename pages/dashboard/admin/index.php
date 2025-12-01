@@ -1255,11 +1255,47 @@
             <!-- USERS TAB -->
             <div id="users-tab" class="tab-content">
                 <div class="section">
-                    <h2 class="section-title">
-                        <i class="fas fa-users"></i>
-                        إدارة المستخدمين
-                    </h2>
-                    <p style="color: #999; margin-top: 20px; text-align: center;">قريباً سيتم إضافة المزيد من الميزات</p>
+                    <div class="section-header">
+                        <h2 class="section-title">
+                            <i class="fas fa-users"></i>
+                            إدارة المستخدمين
+                        </h2>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="userSearch" placeholder="بحث..." style="padding: 10px; border-radius: 8px; border: 2px solid #e2e8f0;">
+                            <select id="userTypeFilter" style="padding: 10px; border-radius: 8px; border: 2px solid #e2e8f0;">
+                                <option value="">كل الأنواع</option>
+                                <option value="job_seeker">باحث عن عمل</option>
+                                <option value="employer">صاحب عمل</option>
+                                <option value="admin">مدير</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="openAddUserModal()">
+                                <i class="fas fa-plus"></i> إضافة مستخدم
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>الاسم</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>النوع</th>
+                                    <th>الحالة</th>
+                                    <th>تاريخ التسجيل</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 20px;">
+                                        <i class="fas fa-spinner fa-spin"></i> جاري التحميل...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="usersPagination" style="display: flex; justify-content: center; gap: 10px; margin-top: 20px;"></div>
                 </div>
             </div>
 
