@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار API الأدمن</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .test-section {
+            background: #f8fafc;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .test-section h2 {
+            color: #764ba2;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .result {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #10b981;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .error {
+            border-left-color: #ef4444;
+            background: #fee;
+        }
+        
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .status-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .status-error {
+            background: #ef4444;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 اختبار API الأدمن - منصة فرصة</h1>
+        
+        <div class="test-section">
+            <h2>📊 الإحصائيات</h2>
+            <button onclick="testGetStats()">جلب الإحصائيات</button>
+            <div id="stats-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>👥 إدارة المستخدمين</h2>
+            <button onclick="testGetUsers()">جلب المستخدمين</button>
+            <button onclick="testSearchUsers()">بحث عن مستخدم</button>
+            <button onclick="testFilterUsers()">فلترة (باحثين عن عمل)</button>
+            <div id="users-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>🏢 إدارة الشركات</h2>
+            <button onclick="testGetCompanies()">جلب الشركات</button>
+            <button onclick="testFilterPendingCompanies()">الشركات المنتظرة</button>
+            <div id="companies-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>💼 إدارة الوظائف</h2>
+            <button onclick="testGetJobs()">جلب الوظائف</button>
+            <button onclick="testFilterActiveJobs()">الوظائف النشطة</button>
+            <button onclick="testFilterPendingJobs()">الوظائف المنتظرة</button>
+            <div id="jobs-result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📝 السجلات</h2>
+            <button onclick="testGetLogs()">جلب السجلات</button>
+            <div id="logs-result"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'php/api/admin.php';
+        
+        async function makeRequest(action, params = {}) {
+            try {
+                const queryString = new URLSearchParams({action, ...params}).toString();
+                const response = await fetch(`${API_BASE}?${queryString}`);
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                return {
+                    status: 'error',
+                    message: 'خطأ في الاتصال: ' + error.message
+                };
+            }
+        }
+        
+        function displayResult(elementId, data) {
+            const element = document.getElementById(elementId);
+            const statusClass = data.status === 'success' ? 'status-success' : 'status-error';
+            const resultClass = data.status === 'success' ? 'result' : 'result error';
+            
+            let html = `
+                <div class="${resultClass}">
+                    <span class="status-badge ${statusClass}">${data.status.toUpperCase()}</span>
+                    <strong>الرسالة:</strong> ${data.message}<br><br>
+                    <strong>البيانات:</strong>
+                    <pre>${JSON.stringify(data.data, null, 2)}</pre>
+                </div>
+            `;
+            
+            element.innerHTML = html;
+        }
+        
+        // اختبار الإحصائيات
+        async function testGetStats() {
+            const data = await makeRequest('get_stats');
+            displayResult('stats-result', data);
+        }
+        
+        // اختبار المستخدمين
+        async function testGetUsers() {
+            const data = await makeRequest('get_users', {page: 1});
+            displayResult('users-result', data);
+        }
+        
+        async function testSearchUsers() {
+            const data = await makeRequest('get_users', {search: 'test', page: 1});
+            displayResult('users-result', data);
+        }
+        
+        async function testFilterUsers() {
+            const data = await makeRequest('get_users', {user_type: 'job_seeker', page: 1});
+            displayResult('users-result', data);
+        }
+        
+        // اختبار الشركات
+        async function testGetCompanies() {
+            const data = await makeRequest('get_companies', {page: 1});
+            displayResult('companies-result', data);
+        }
+        
+        async function testFilterPendingCompanies() {
+            const data = await makeRequest('get_companies', {verification: 'pending', page: 1});
+            displayResult('companies-result', data);
+        }
+        
+        // اختبار الوظائف
+        async function testGetJobs() {
+            const data = await makeRequest('get_jobs', {page: 1});
+            displayResult('jobs-result', data);
+        }
+        
+        async function testFilterActiveJobs() {
+            const data = await makeRequest('get_jobs', {status: 'active', page: 1});
+            displayResult('jobs-result', data);
+        }
+        
+        async function testFilterPendingJobs() {
+            const data = await makeRequest('get_jobs', {status: 'pending', page: 1});
+            displayResult('jobs-result', data);
+        }
+        
+        // اختبار السجلات
+        async function testGetLogs() {
+            const data = await makeRequest('get_logs');
+            displayResult('logs-result', data);
+        }
+        
+        // اختبار تلقائي عند فتح الصفحة
+        window.addEventListener('load', () => {
+            console.log('🚀 صفحة اختبار API الأدمن جاهزة');
+            console.log('اضغط على الأزرار لاختبار كل وظيفة');
+        });
+    </script>
+</body>
+</html>
